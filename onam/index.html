@@ -146,12 +146,12 @@
 <body>
 
 <header class="hero">
-  <img class="logo" src="/sadya/logo.png" alt="Nammude Onam" width="488" height="252">
+  <img class="logo" src="/card/ptms-logo.png" alt="Prestige Tranquility Malayali Samajam" style="width:120px;height:auto;background:#fff;border-radius:14px;padding:6px">
   <h1 id="evName">PT Malayali Samajam Membership Fee</h1>
   <div class="org" id="orgName">Prestige Tranquility Malayali Samajam</div>
   <div class="meta">
-    <span class="chip" id="evDate">Membership 2026</span>
-    <span class="chip" id="evVenue">Prestige Tranquility Clubhouse</span>
+    <span class="chip hidden" id="evDate"></span>
+    <span class="chip hidden" id="evVenue"></span>
     <span class="chip" id="evPrice">₹3,000 per family</span>
   </div>
 </header>
@@ -335,7 +335,8 @@ async function boot() {
   }
   const ev = state.event;
   $("evName").textContent = ev.name;
-  $("evDate").textContent = ev.dates;
+  $("evDate").textContent = ev.dates || "";
+  show($("evDate"), !!ev.dates);
   $("evVenue").textContent = ev.venue || "";
   show($("evVenue"), !!ev.venue);
   $("orgName").textContent = state.config.orgName || "";
