@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nammude Onam 2026 · PTMS</title>
-<meta name="description" content="Register for Nammude Onam 2026 — Prestige Tranquility Malayali Samajam">
+<title>PT Malayali Samajam Membership Fee · PTMS</title>
+<meta name="description" content="Pay your family membership fee — Prestige Tranquility Malayali Samajam">
 <meta name="theme-color" content="#1f4d2b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,10 +147,10 @@
 
 <header class="hero">
   <img class="logo" src="/sadya/logo.png" alt="Nammude Onam" width="488" height="252">
-  <h1 id="evName">Nammude Onam 2026</h1>
+  <h1 id="evName">PT Malayali Samajam Membership Fee</h1>
   <div class="org" id="orgName">Prestige Tranquility Malayali Samajam</div>
   <div class="meta">
-    <span class="chip" id="evDate">25 &amp; 31 October 2026</span>
+    <span class="chip" id="evDate">Membership 2026</span>
     <span class="chip" id="evVenue">Prestige Tranquility Clubhouse</span>
     <span class="chip" id="evPrice">₹3,000 per family</span>
   </div>
@@ -168,7 +168,7 @@
 
   <!-- Registration form -->
   <form id="regForm" class="card hidden" novalidate>
-    <h2>Register your family</h2>
+    <h2 id="formTitle">Register your family</h2>
     <p class="sub" id="formSub">Choose a slot, pay securely with UPI, card or net banking, and get your entry pass instantly.</p>
 
     <label class="f" for="name">Full name <span class="req">*</span></label>
@@ -337,13 +337,15 @@ async function boot() {
   $("evName").textContent = ev.name;
   $("evDate").textContent = ev.dates;
   $("evVenue").textContent = ev.venue || "";
+  show($("evVenue"), !!ev.venue);
   $("orgName").textContent = state.config.orgName || "";
   if (state.config.orgEmail) { $("orgMail").textContent = state.config.orgEmail; $("orgMail").href = "mailto:" + state.config.orgEmail; }
   const unit = unitPrice();
   if (isFamily()) {
     // Flat family fee: no slots; the member count is only for the gate
     $("evPrice").textContent = `${rupees(unit)} per family`;
-    $("formSub").textContent = "Pay securely with UPI, card or net banking and get your family's entry pass instantly. One registration per flat.";
+    $("formSub").textContent = "Pay your family membership fee securely with UPI, card or net banking. One registration per flat.";
+    $("formTitle").textContent = "Become a member";
     show($("paxBlock"), false);
     show($("slotBlock"), false);
   } else {
