@@ -43,6 +43,9 @@
   .qty output { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
   .members-note { background: #fff4f2; border: 1px solid #f0c9c2; color: #7a2a1c; border-radius: 12px; padding: 10px 12px; font-size: 14px; margin: 14px 0 4px; }
   .items-list { margin: 0; padding-left: 18px; }
+  .cake.sold { opacity: .55; }
+  .cake .left { font-size: 12.5px; font-weight: 700; color: #a3341f; }
+  .soldtag { font-size: 13px; font-weight: 700; color: #a3341f; border: 1px solid #f0c9c2; background: #fff4f2; border-radius: 999px; padding: 6px 12px; }
   html, body { margin: 0; }
   body {
     background: var(--cream);
@@ -339,7 +342,7 @@ const tenDigits = (v) => String(v || "").replace(/\D/g, "").replace(/^(91|0)(?=\
 const EVENT_ID = document.documentElement.dataset.event || "";
 
 const state = {
-  config: null, eventId: null, event: null, slots: [], pax: 1, lastOrder: null, items: {},
+  config: null, eventId: null, event: null, slots: [], pax: 1, lastOrder: null, items: {}, avail: {},
   otp: false,       // OTP required (admin switch)
   phone: "",        // OTP-verified number (10 digits)
   verifier: null, confirm: null, booted: false,
@@ -350,6 +353,7 @@ async function boot() {
   try {
     const av = await call("getAvailability")(EVENT_ID ? { eventId: EVENT_ID } : {});
     state.slots = av.data.slots || [];
+    setAvail(av.data.products);
     state.eventId = av.data.eventId;
     const snap = await getDoc(doc(db, "config", "site"));
     state.config = snap.data();
@@ -398,8 +402,8 @@ async function boot() {
 /** The landing page: registration form (or "closed"), plus lookup card when OTP is off. */
 function showMain() {
   show($("passCard"), false);
-  show($("findCard"), !state.otp || !state.event.open); // closed: lookup by mobile + flat + email
-  if (state.event.open) { show($("regForm")); renderCakes(); updateTotal(); renderPhone(); }
+  show($("findCard"), !state.otp || !evOpen()); // closed: lookup by mobile + flat + email
+  if (evOpen()) { show($("regForm")); renderCakes(); updateTotal(); renderPhone(); }
   else { show($("regForm"), false); show($("closedCard")); }
 }
 
@@ -417,7 +421,7 @@ function renderPhone() {
 async function afterAuth(user) {
   const was = state.phone;
   state.phone = user && user.phoneNumber ? user.phoneNumber.replace(/\D/g, "").slice(-10) : "";
-  if (!state.event.open) { if (state.phone) await checkExisting(); return; }
+  if (!evOpen()) { if (state.phone) await checkExisting(); return; }
   renderPhone();
   if (state.phone && state.phone !== was) await checkExisting();
 }
@@ -527,26 +531,38 @@ function unitPrice() {
   return p.mode === "perHead" ? (p.adult || 0) : (p.familyFee || 0);
 }
 const products = () => (state.event.products || []).filter((p) => !p.hidden);
+/** Open = admin switch on and not past the closing time set on the counter's Settings tab. */
+function evOpen() {
+  const until = Date.parse(state.event.closesAt || "");
+  return !!state.event.open && !(Number.isFinite(until) && Date.now() >= until);
+}
+function setAvail(list) {
+  state.avail = Object.fromEntries((list || []).map((a) => [a.id, a]));
+  // never keep more in the basket than is left
+  for (const [id, n] of Object.entries(state.items)) { const m = maxFor(id); if (n > m) { if (m > 0) state.items[id] = m; else delete state.items[id]; } }
+}
+const leftOf = (id) => (state.avail[id] && state.avail[id].left != null ? state.avail[id].left : Infinity);
+const maxFor = (id) => Math.min(state.event.maxPerSize || 10, leftOf(id));
 const cakeCount = () => Object.values(state.items).reduce((a, b) => a + b, 0);
 const cakesText = (n) => `${n} ${n === 1 ? "cake" : "cakes"}`;
 function price() {
   return products().reduce((t, p) => t + (state.items[p.id] || 0) * (Number(p.price) || 0), 0);
 }
 function renderCakes() {
-  const max = state.event.maxPerSize || 10;
   $("cakes").innerHTML = products().map((p) => {
-    const n = state.items[p.id] || 0;
+    const n = state.items[p.id] || 0, max = maxFor(p.id), left = leftOf(p.id), sold = left <= 0;
     const esc = (t) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    return `<div class="cake ${n ? "on" : ""}">
-      <div class="info"><div class="nm">${esc(p.label)}</div><div class="sub2">${esc([p.weight, p.pack].filter(Boolean).join(" · "))}</div></div>
+    const stepper = sold ? `<span class="soldtag">Sold out</span>` : `<span class="qty" data-id="${esc(p.id)}">`;
+    return `<div class="cake ${n ? "on" : ""} ${sold ? "sold" : ""}">
+      <div class="info"><div class="nm">${esc(p.label)}</div><div class="sub2">${esc([p.weight, p.pack].filter(Boolean).join(" · "))}</div>${!sold && left <= 5 ? `<div class="left">Only ${left} left</div>` : ""}</div>
       <div class="right"><span class="pr">${rupees(p.price)}</span>
-        <span class="qty" data-id="${esc(p.id)}"><button type="button" data-d="-1" aria-label="One less ${esc(p.label)} ${esc(p.weight)}" ${n <= 0 ? "disabled" : ""}>−</button><output>${n}</output><button type="button" data-d="1" aria-label="One more ${esc(p.label)} ${esc(p.weight)}" ${n >= max ? "disabled" : ""}>+</button></span></div>
+        ${sold ? stepper : stepper + `<button type="button" data-d="-1" aria-label="One less ${esc(p.label)} ${esc(p.weight)}" ${n <= 0 ? "disabled" : ""}>−</button><output>${n}</output><button type="button" data-d="1" aria-label="One more ${esc(p.label)} ${esc(p.weight)}" ${n >= max ? "disabled" : ""}>+</button></span>`}</div>
     </div>`;
   }).join("");
 }
 $("cakes").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-d]"); if (!b || b.disabled) return;
-  const id = b.closest(".qty").dataset.id, max = state.event.maxPerSize || 10;
+  const id = b.closest(".qty").dataset.id, max = maxFor(id);
   const n = Math.max(0, Math.min(max, (state.items[id] || 0) + Number(b.dataset.d)));
   if (n) state.items[id] = n; else delete state.items[id];
   renderCakes(); updateTotal();
@@ -651,6 +667,7 @@ $("regForm").addEventListener("submit", async (e) => {
   } catch (e) {
     console.error(e);
     if (e.details?.slots) { state.slots = e.details.slots; renderSlots(); }
+    if (e.details?.products) { setAvail(e.details.products); renderCakes(); }
     formError(e.message || "Something went wrong. Please try again.");
     if (e.code === "functions/resource-exhausted") refreshSlots();
     btn.disabled = false;
@@ -807,6 +824,7 @@ $("anotherBtn").addEventListener("click", async () => {
     $("phone").value = "";
   }
   state.items = {};
+  try { const av = await call("getAvailability")({ eventId: state.eventId }); setAvail(av.data.products); } catch {}
   showMain();
 });
 

@@ -72,6 +72,26 @@ h2{font-family:Fraunces,serif;font-size:19px;margin:20px 0 8px}
 .err{color:var(--danger);font-size:14px;margin:0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#2a2418;color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;transition:.25s;z-index:20;pointer-events:none;max-width:calc(100vw - 28px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.set{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:14px}
+label.f{display:grid;gap:6px;font-weight:700;font-size:14px}
+label.f small{font-weight:500;color:var(--muted)}
+.sw{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.sw input{appearance:none;width:46px;height:28px;border-radius:99px;background:#cfc5ad;position:relative;margin:2px 0 0;flex:none;cursor:pointer}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:var(--leaf)}.sw input:checked::after{transform:translateX(18px)}
+.sw small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.prod{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.prod.off{opacity:.6}
+.prod .t{display:flex;gap:8px;align-items:flex-start}
+.prod .t b{line-height:1.25}.prod .t small{display:block;color:var(--muted);font-size:13px}
+.prod .t .pill{margin-left:auto}
+.prod .g{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px;align-items:end}
+.prod .g label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.prod .g .in{padding:9px 10px;font-size:16px}
+.prod .g .onsale{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:700;color:var(--ink);padding-bottom:10px;white-space:nowrap}
+.prod .g .onsale input{width:20px;height:20px;accent-color:var(--leaf)}
+.prod .use{font-size:13px;color:var(--muted);margin-top:6px}
+.pill.warn2{background:#fff1d6;color:#8a5a00}
 .demo{background:#3b2a08;color:var(--gold-soft);font-size:12.5px;text-align:center;padding:6px}
 .flash{animation:flash .9s ease}
 @keyframes flash{0%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
@@ -99,6 +119,7 @@ h2{font-family:Fraunces,serif;font-size:19px;margin:20px 0 8px}
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="counter" aria-selected="true">Counter</button>
       <button role="tab" data-tab="summary" aria-selected="false">Summary</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
     </div>
 
     <section id="pCounter">
@@ -118,6 +139,28 @@ h2{font-family:Fraunces,serif;font-size:19px;margin:20px 0 8px}
       <p id="giftSummary" style="margin:0 0 10px"></p>
       <button class="btn btn-ghost" id="csvGifts">Download free-cake list (CSV)</button>
       <button class="btn btn-ghost" id="csvOrders" style="margin-top:8px">Download pre-orders (CSV)</button>
+    </section>
+
+    <section id="pSettings" hidden>
+      <div id="sMissing" class="warn" hidden>The cake settings don't exist yet. Open the pre-order page once (ptmalayalisamajam.github.io/cake/) and come back.</div>
+      <div id="sForm">
+        <div class="set">
+          <label class="sw"><input type="checkbox" id="sOpen"><span><b>Pre-orders open</b><small>Switch off to stop all new orders straight away.</small></span></label>
+          <label class="f">Stop orders automatically at <small>Optional. Leave empty to keep orders open until you switch them off.</small>
+            <input class="in" id="sCloses" type="datetime-local"></label>
+          <label class="f">Collection details <small>Shown on the page and the receipt.</small>
+            <input class="in" id="sVenue" maxlength="80" placeholder="e.g. Collect 23–24 Dec, 6–8 pm · Clubhouse"></label>
+          <label class="f">Note under the title <small>e.g. the last date to order.</small>
+            <input class="in" id="sDates" maxlength="60" placeholder="e.g. Order by 20 December"></label>
+          <label class="f">Max of each cake in one order
+            <input class="in" id="sMax" type="number" min="1" max="50" inputmode="numeric" style="max-width:120px"></label>
+        </div>
+        <h2>Cakes</h2>
+        <p class="hint" style="margin-top:0"><b>Stock limit</b>: once this many are ordered (paid, plus payments in progress), the cake shows as sold out and no more orders are taken for it. Leave it empty for no limit. Untick <b>On sale</b> to stop a cake straight away. Price changes only affect new orders.</p>
+        <div id="sProducts"></div>
+        <p class="err" id="sErr" hidden style="margin-top:10px"></p>
+        <button class="btn btn-gold big" id="sSave" style="margin-top:14px">Save settings</button>
+      </div>
     </section>
   </div>
 </div>
@@ -180,6 +223,8 @@ async function liveApi() {
       });
     },
     undoGift: (m) => F.deleteDoc(F.doc(db, "cakeGifts", `${GIFT_EVENT}_${m.id}`)),
+    saveCake: (patch) => F.updateDoc(F.doc(db, "config", "site"),
+      Object.fromEntries(Object.entries(patch).map(([k, v]) => [`events.${ORDER_EVENT}.${k}`, v]))),
     async handOver(id) {
       const ref = F.doc(db, "registrations", id);
       await F.runTransaction(db, async (tx) => {
@@ -225,7 +270,8 @@ function demoApi() {
   const wait = () => new Promise((r) => setTimeout(r, 250));
   return {
     onAuth: (cb) => cb({ email: "volunteer (practice)" }), signIn: async () => {}, signOut: () => location.reload(),
-    onConfig: (cb) => fetchConfigForDemo().then(cb),
+    onConfig: (cb) => { subs.c = cb; cb(demoCfg); },
+    async saveCake(patch) { await wait(); Object.assign(demoCfg.events[ORDER_EVENT], JSON.parse(JSON.stringify(patch))); subs.c?.(JSON.parse(JSON.stringify(demoCfg))); },
     onMembers: (cb) => { subs.m.push(cb); cb(members); }, onOrders: (cb) => { subs.o.push(cb); cb(orders); }, onGifts: (cb) => { subs.g.push(cb); cb(gifts); },
     async give(m, via) { await wait(); if (gifts.some((g) => g.memberId === m.id)) throw new Error("Already given."); gifts.push({ id: `${GIFT_EVENT}_${m.id}`, event: GIFT_EVENT, memberId: m.id, name: m.name, flat: m.flat, tower: m.tower, by: "volunteer", via, at: Date.now() }); emit(); },
     async undoGift(m) { await wait(); const i = gifts.findIndex((g) => g.memberId === m.id); if (i >= 0) gifts.splice(i, 1); emit(); },
@@ -233,11 +279,10 @@ function demoApi() {
     async undoHandOver(id) { await wait(); const o = orders.find((x) => x.id === id); const l = o.checkinLog.pop(); if (l) o.checkedInAdults -= l.adults; emit(); },
   };
 }
-// Demo uses the real price list shape so the summary looks right
-async function fetchConfigForDemo() {
-  const P = [["PLUM400", "Plum Cake", "400 g", "Box"], ["PLUM800", "Plum Cake", "800 g", "Box"], ["RUM800", "Rum & Raisin Cake", "800 g", "Tin"], ["DATES800", "Dates & Carrot Cake", "800 g", "Box"]];
-  return { events: { [ORDER_EVENT]: { name: "Christmas Cakes 2026", products: P.map(([id, label, weight, pack]) => ({ id, label, weight, pack })) } } };
-}
+// Demo uses the real price list shape so the summary and settings look right
+const demoCfg = { events: { [ORDER_EVENT]: { name: "Christmas Cakes 2026", open: true, venue: "Collect at the Clubhouse", dates: "Pre-order for Christmas", maxPerSize: 10, closesAt: "",
+  products: [["PLUM400", "Plum Cake", "400 g", "Box", 275, 3], ["PLUM800", "Plum Cake", "800 g", "Box", 490], ["RUM800", "Rum & Raisin Cake", "800 g", "Tin", 1210, 5], ["DATES800", "Dates & Carrot Cake", "800 g", "Box", 625]]
+    .map(([id, label, weight, pack, price, limit]) => ({ id, label, weight, pack, price, ...(limit ? { limit } : {}) })) } } };
 
 // ===================================================================== state
 let api, members = [], orders = [], gifts = [], products = [], lastQuery = "", focusIds = null, busy = false;
@@ -376,6 +421,88 @@ $("csvGifts").onclick = () => csv("free-cakes-2026.csv", ["Member ID", "Name", "
 $("csvOrders").onclick = () => csv("cake-preorders-2026.csv", ["Ref", "Name", "Phone", "Flat", "Member ID", "Cakes", "Amount", "Collected"],
   paidOrders().map((o) => [o.id, o.name, o.phone, o.flat, o.memberId || "", Object.entries(o.items || {}).map(([k, n]) => `${n} x ${productName(k)}`).join("; "), o.amount, (o.checkedInAdults || 0) >= (o.adults || 0) ? "Yes" : "No"]));
 
+// ---- settings tab
+let cakeCfg = null, settingsDirty = false;
+function usedNow() {
+  // Same rule as the server: paid orders + unpaid checkouts from the last 20 minutes
+  const cutoff = Date.now() - 20 * 60e3, used = {};
+  orders.forEach((o) => {
+    const held = o.status === "PENDING" && (ms(o.createdAt) || Date.now()) > cutoff;
+    if (o.status === "PAID" || held) Object.entries(o.items || {}).forEach(([k, n]) => { used[k] = (used[k] || 0) + (Number(n) || 0); });
+  });
+  return used;
+}
+function toLocalInput(iso) {
+  const t = Date.parse(iso || ""); if (!Number.isFinite(t)) return "";
+  const d = new Date(t + 330 * 60e3); // show in India time
+  return d.toISOString().slice(0, 16);
+}
+function renderSettings(force) {
+  $("sMissing").hidden = !!cakeCfg; $("sForm").hidden = !cakeCfg;
+  if (!cakeCfg) return;
+  if (settingsDirty && !force) { renderUsage(); return; } // don't wipe what someone is typing
+  settingsDirty = false; $("sErr").hidden = true;
+  $("sOpen").checked = !!cakeCfg.open;
+  $("sCloses").value = toLocalInput(cakeCfg.closesAt);
+  $("sVenue").value = cakeCfg.venue || "";
+  $("sDates").value = cakeCfg.dates || "";
+  $("sMax").value = cakeCfg.maxPerSize || 10;
+  $("sProducts").innerHTML = (cakeCfg.products || []).map((p) => `
+    <div class="prod ${p.hidden ? "off" : ""}" data-pid="${esc(p.id)}">
+      <div class="t"><div><b>${esc(p.label)}</b><small>${esc([p.weight, p.pack].filter(Boolean).join(" · "))}</small></div><span class="pill" data-pill></span></div>
+      <div class="g">
+        <label>Price ₹<input class="in" data-k="price" type="number" min="1" inputmode="numeric" value="${esc(p.price)}"></label>
+        <label>Stock limit<input class="in" data-k="limit" type="number" min="1" inputmode="numeric" placeholder="No limit" value="${p.limit ? esc(p.limit) : ""}"></label>
+        <label class="onsale"><input type="checkbox" data-k="onsale" ${p.hidden ? "" : "checked"}> On sale</label>
+      </div>
+      <div class="use" data-use></div>
+    </div>`).join("");
+  renderUsage();
+}
+function renderUsage() {
+  const used = usedNow();
+  document.querySelectorAll("#sProducts .prod").forEach((row) => {
+    const id = row.dataset.pid, n = used[id] || 0;
+    const limit = Number(row.querySelector('[data-k="limit"]').value) || 0;
+    const on = row.querySelector('[data-k="onsale"]').checked;
+    const pill = row.querySelector("[data-pill]");
+    row.classList.toggle("off", !on);
+    let text = "", cls = "";
+    if (!on) { text = "Not on sale"; cls = "no"; }
+    else if (limit && n >= limit) { text = "Sold out"; cls = "no"; }
+    else if (limit && limit - n <= 5) { text = `${limit - n} left`; cls = "warn2"; }
+    pill.textContent = text; pill.className = "pill " + cls; pill.hidden = !text;
+    row.querySelector("[data-use]").textContent = `${n} ordered${limit ? ` of ${limit}` : ""}`;
+  });
+}
+$("sForm").addEventListener("input", (e) => { settingsDirty = true; if (e.target.closest("#sProducts")) renderUsage(); });
+$("sSave").onclick = async () => {
+  const err = (m) => { $("sErr").textContent = m; $("sErr").hidden = false; };
+  $("sErr").hidden = true;
+  const max = parseInt($("sMax").value, 10);
+  if (!(max >= 1 && max <= 50)) return err("Max of each cake in one order should be between 1 and 50.");
+  const products = [];
+  for (const p of cakeCfg.products || []) {
+    const row = document.querySelector(`#sProducts [data-pid="${CSS.escape(p.id)}"]`);
+    const price = Number(row.querySelector('[data-k="price"]').value);
+    const limRaw = row.querySelector('[data-k="limit"]').value.trim();
+    const limit = limRaw === "" ? 0 : parseInt(limRaw, 10);
+    if (!(price > 0) || !Number.isInteger(price)) return err(`Please enter a price in whole rupees for ${p.label} ${p.weight || ""}.`);
+    if (limRaw !== "" && !(limit >= 1)) return err(`Stock limit for ${p.label} ${p.weight || ""} should be 1 or more — or leave it empty for no limit.`);
+    const next = { ...p, price };
+    if (limit) next.limit = limit; else delete next.limit;
+    if (row.querySelector('[data-k="onsale"]').checked) delete next.hidden; else next.hidden = true;
+    products.push(next);
+  }
+  if (!products.some((p) => !p.hidden)) return err("At least one cake should be on sale — or switch off “Pre-orders open” instead.");
+  const closes = $("sCloses").value;
+  const patch = { open: $("sOpen").checked, closesAt: closes ? `${closes}:00+05:30` : "", venue: $("sVenue").value.trim(), dates: $("sDates").value.trim(), maxPerSize: max, products };
+  const b = $("sSave"); b.disabled = true; b.textContent = "Saving…";
+  try { await api.saveCake(patch); settingsDirty = false; toast("Settings saved — the pre-order page updates straight away"); }
+  catch (e) { err("Couldn't save: " + (e.code || e.message)); }
+  finally { b.disabled = false; b.textContent = "Save settings"; }
+};
+
 // ===================================================================== events
 let qTimer = null;
 $("q").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => showFor($("q").value), 200); });
@@ -383,8 +510,10 @@ $("scanBtn").onclick = startScan;
 document.querySelector(".tabs").onclick = (e) => {
   const b = e.target.closest("[data-tab]"); if (!b) return;
   document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b));
-  $("pCounter").hidden = b.dataset.tab !== "counter"; $("pSummary").hidden = b.dataset.tab !== "summary";
-  if (b.dataset.tab === "summary") { stopScan(); renderSummary(); }
+  $("pCounter").hidden = b.dataset.tab !== "counter"; $("pSummary").hidden = b.dataset.tab !== "summary"; $("pSettings").hidden = b.dataset.tab !== "settings";
+  if (b.dataset.tab !== "counter") stopScan();
+  if (b.dataset.tab === "summary") renderSummary();
+  if (b.dataset.tab === "settings") renderSettings(true);
 };
 $("results").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-act]"); if (!b || busy) return;
@@ -419,8 +548,8 @@ api.onAuth((user, msg) => {
   if (!user || started) return;
   started = true;
   $("whoEmail").textContent = user.email;
-  const refresh = () => { renderStats(); renderResults(); if (!$("pSummary").hidden) renderSummary(); };
-  api.onConfig((c) => { products = (c.events?.[ORDER_EVENT]?.products) || []; refresh(); });
+  const refresh = () => { renderStats(); renderResults(); if (!$("pSummary").hidden) renderSummary(); if (!$("pSettings").hidden) renderUsage(); };
+  api.onConfig((c) => { cakeCfg = c.events?.[ORDER_EVENT] || null; products = cakeCfg?.products || []; refresh(); if (!$("pSettings").hidden) renderSettings(); });
   api.onMembers((list) => { members = list; refresh(); });
   api.onOrders((list) => { orders = list; refresh(); });
   api.onGifts((list) => { gifts = list; refresh(); });
