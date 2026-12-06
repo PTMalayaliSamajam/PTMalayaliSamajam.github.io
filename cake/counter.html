@@ -92,6 +92,13 @@ label.f small{font-weight:500;color:var(--muted)}
 .prod .g .onsale input{width:20px;height:20px;accent-color:var(--leaf)}
 .prod .use{font-size:13px;color:var(--muted);margin-top:6px}
 .pill.warn2{background:#fff1d6;color:#8a5a00}
+.pill.new{background:#e6eefc;color:#2a4f8f}
+.prod .rm{background:none;border:0;color:var(--red);text-decoration:underline;font-size:13px;padding:0;margin-top:6px}
+.addbox{background:var(--paper);border:1px dashed var(--gold);border-radius:14px;padding:14px;margin-top:12px;display:grid;gap:10px}
+.addbox h3{margin:0;font-size:16px}
+.addbox .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.addbox label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.addbox .in{padding:10px 11px;font-size:16px}
 .demo{background:#3b2a08;color:var(--gold-soft);font-size:12.5px;text-align:center;padding:6px}
 .flash{animation:flash .9s ease}
 @keyframes flash{0%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
@@ -158,6 +165,26 @@ label.f small{font-weight:500;color:var(--muted)}
         <h2>Cakes</h2>
         <p class="hint" style="margin-top:0"><b>Stock limit</b>: once this many are ordered (paid, plus payments in progress), the cake shows as sold out and no more orders are taken for it. Leave it empty for no limit. Untick <b>On sale</b> to stop a cake straight away. Price changes only affect new orders.</p>
         <div id="sProducts"></div>
+        <button class="btn btn-ghost" id="addToggle" type="button" style="margin-top:12px;width:100%">＋ Add a new cake</button>
+        <div class="addbox" id="addBox" hidden>
+          <h3>New cake</h3>
+          <label>Cake name *<input class="in" id="nLabel" maxlength="40" placeholder="e.g. Chocolate Walnut Cake"></label>
+          <div class="g2">
+            <label>Weight<input class="in" id="nWeight" maxlength="12" placeholder="e.g. 500 g"></label>
+            <label>Pack<input class="in" id="nPack" maxlength="16" placeholder="e.g. Box / Tin" list="packs"></label>
+          </div>
+          <datalist id="packs"><option value="Box"><option value="Tin"><option value="Timber box"></datalist>
+          <div class="g2">
+            <label>Price ₹ *<input class="in" id="nPrice" type="number" min="1" inputmode="numeric"></label>
+            <label>Stock limit<input class="in" id="nLimit" type="number" min="1" inputmode="numeric" placeholder="No limit"></label>
+          </div>
+          <p class="err" id="nErr" hidden></p>
+          <div class="g2">
+            <button class="btn btn-ghost" id="nCancel" type="button">Cancel</button>
+            <button class="btn btn-leaf" id="nAdd" type="button">Add to list</button>
+          </div>
+          <p class="hint" style="margin:0">It's added to the list above. Tap <b>Save settings</b> to put it on the pre-order page.</p>
+        </div>
         <p class="err" id="sErr" hidden style="margin-top:10px"></p>
         <button class="btn btn-gold big" id="sSave" style="margin-top:14px">Save settings</button>
       </div>
@@ -422,7 +449,7 @@ $("csvOrders").onclick = () => csv("cake-preorders-2026.csv", ["Ref", "Name", "P
   paidOrders().map((o) => [o.id, o.name, o.phone, o.flat, o.memberId || "", Object.entries(o.items || {}).map(([k, n]) => `${n} x ${productName(k)}`).join("; "), o.amount, (o.checkedInAdults || 0) >= (o.adults || 0) ? "Yes" : "No"]));
 
 // ---- settings tab
-let cakeCfg = null, settingsDirty = false;
+let cakeCfg = null, settingsDirty = false, draft = []; // draft = products being edited (incl. new, unsaved ones)
 function usedNow() {
   // Same rule as the server: paid orders + unpaid checkouts from the last 20 minutes
   const cutoff = Date.now() - 20 * 60e3, used = {};
@@ -447,18 +474,71 @@ function renderSettings(force) {
   $("sVenue").value = cakeCfg.venue || "";
   $("sDates").value = cakeCfg.dates || "";
   $("sMax").value = cakeCfg.maxPerSize || 10;
-  $("sProducts").innerHTML = (cakeCfg.products || []).map((p) => `
-    <div class="prod ${p.hidden ? "off" : ""}" data-pid="${esc(p.id)}">
-      <div class="t"><div><b>${esc(p.label)}</b><small>${esc([p.weight, p.pack].filter(Boolean).join(" · "))}</small></div><span class="pill" data-pill></span></div>
+  draft = JSON.parse(JSON.stringify(cakeCfg.products || []));
+  renderRows();
+}
+/** Copy what's typed in the rows back into the draft (before re-drawing the list). */
+function syncDraft() {
+  draft.forEach((p) => {
+    const row = document.querySelector(`#sProducts [data-pid="${CSS.escape(p.id)}"]`); if (!row) return;
+    p._price = row.querySelector('[data-k="price"]').value;
+    p._limit = row.querySelector('[data-k="limit"]').value;
+    p._on = row.querySelector('[data-k="onsale"]').checked;
+  });
+}
+function renderRows() {
+  const used = usedNow();
+  $("sProducts").innerHTML = draft.map((p) => {
+    const price = p._price ?? p.price, limit = p._limit ?? (p.limit || ""), on = p._on ?? !p.hidden;
+    const canRemove = !(used[p.id] > 0) && !orders.some((o) => (o.items || {})[p.id]);
+    return `
+    <div class="prod ${on ? "" : "off"}" data-pid="${esc(p.id)}">
+      <div class="t"><div><b>${esc(p.label)}</b><small>${esc([p.weight, p.pack].filter(Boolean).join(" · "))}</small></div>${p._new ? '<span class="pill new">New · not saved</span>' : ""}<span class="pill" data-pill></span></div>
       <div class="g">
-        <label>Price ₹<input class="in" data-k="price" type="number" min="1" inputmode="numeric" value="${esc(p.price)}"></label>
-        <label>Stock limit<input class="in" data-k="limit" type="number" min="1" inputmode="numeric" placeholder="No limit" value="${p.limit ? esc(p.limit) : ""}"></label>
-        <label class="onsale"><input type="checkbox" data-k="onsale" ${p.hidden ? "" : "checked"}> On sale</label>
+        <label>Price ₹<input class="in" data-k="price" type="number" min="1" inputmode="numeric" value="${esc(price)}"></label>
+        <label>Stock limit<input class="in" data-k="limit" type="number" min="1" inputmode="numeric" placeholder="No limit" value="${esc(limit)}"></label>
+        <label class="onsale"><input type="checkbox" data-k="onsale" ${on ? "checked" : ""}> On sale</label>
       </div>
       <div class="use" data-use></div>
-    </div>`).join("");
+      ${canRemove ? `<button class="rm" type="button" data-rm="${esc(p.id)}">Remove this cake</button>` : ""}
+    </div>`;
+  }).join("");
   renderUsage();
 }
+// ---- add / remove cakes
+function newId(label, weight) {
+  const base = (String(label) + String(weight)).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16) || "CAKE";
+  let id = base, i = 2;
+  const taken = new Set([...(cakeCfg?.products || []), ...draft].map((p) => p.id));
+  while (taken.has(id)) id = base + i++;
+  return id;
+}
+$("addToggle").onclick = () => { $("addBox").hidden = false; $("addToggle").hidden = true; $("nErr").hidden = true; $("nLabel").focus(); };
+$("nCancel").onclick = () => { $("addBox").hidden = true; $("addToggle").hidden = false; };
+$("nAdd").onclick = () => {
+  const err = (m) => { $("nErr").textContent = m; $("nErr").hidden = false; };
+  const label = $("nLabel").value.trim().replace(/\s+/g, " "), weight = $("nWeight").value.trim(), pack = $("nPack").value.trim();
+  const price = Number($("nPrice").value), limRaw = $("nLimit").value.trim(), limit = limRaw ? parseInt(limRaw, 10) : 0;
+  if (label.length < 3) return err("Please enter the cake name.");
+  if (!(price > 0) || !Number.isInteger(price)) return err("Please enter the price in whole rupees.");
+  if (limRaw && !(limit >= 1)) return err("Stock limit should be 1 or more — or leave it empty.");
+  const same = draft.find((p) => p.label.toLowerCase() === label.toLowerCase() && String(p.weight || "").toLowerCase() === weight.toLowerCase() && String(p.pack || "").toLowerCase() === pack.toLowerCase());
+  if (same) return err("This cake is already in the list.");
+  syncDraft();
+  draft.push({ id: newId(label, weight), label, weight, pack, price, ...(limit ? { limit } : {}), _new: true });
+  ["nLabel", "nWeight", "nPack", "nPrice", "nLimit"].forEach((k) => ($(k).value = ""));
+  $("addBox").hidden = true; $("addToggle").hidden = false;
+  settingsDirty = true; renderRows();
+  document.querySelector("#sProducts .prod:last-child")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  toast("Added — tap Save settings to publish it");
+};
+$("sProducts").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  const p = draft.find((x) => x.id === b.dataset.rm);
+  if (!p || !confirm(`Remove ${p.label} ${p.weight || ""} from the list?`)) return;
+  syncDraft(); draft = draft.filter((x) => x.id !== p.id); settingsDirty = true; renderRows();
+  toast("Removed — tap Save settings to confirm");
+});
 function renderUsage() {
   const used = usedNow();
   document.querySelectorAll("#sProducts .prod").forEach((row) => {
@@ -482,7 +562,8 @@ $("sSave").onclick = async () => {
   const max = parseInt($("sMax").value, 10);
   if (!(max >= 1 && max <= 50)) return err("Max of each cake in one order should be between 1 and 50.");
   const products = [];
-  for (const p of cakeCfg.products || []) {
+  syncDraft();
+  for (const p of draft) {
     const row = document.querySelector(`#sProducts [data-pid="${CSS.escape(p.id)}"]`);
     const price = Number(row.querySelector('[data-k="price"]').value);
     const limRaw = row.querySelector('[data-k="limit"]').value.trim();
@@ -490,6 +571,7 @@ $("sSave").onclick = async () => {
     if (!(price > 0) || !Number.isInteger(price)) return err(`Please enter a price in whole rupees for ${p.label} ${p.weight || ""}.`);
     if (limRaw !== "" && !(limit >= 1)) return err(`Stock limit for ${p.label} ${p.weight || ""} should be 1 or more — or leave it empty for no limit.`);
     const next = { ...p, price };
+    ["_price", "_limit", "_on", "_new"].forEach((k) => delete next[k]);
     if (limit) next.limit = limit; else delete next.limit;
     if (row.querySelector('[data-k="onsale"]').checked) delete next.hidden; else next.hidden = true;
     products.push(next);
