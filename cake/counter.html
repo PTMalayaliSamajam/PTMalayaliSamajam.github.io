@@ -99,6 +99,13 @@ label.f small{font-weight:500;color:var(--muted)}
 .addbox .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .addbox label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .addbox .in{padding:10px 11px;font-size:16px}
+.ol{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.ol .r1{display:flex;gap:8px;align-items:baseline}
+.ol .r1 b{font-size:15.5px}
+.ol .r1 .pill{margin-left:auto}
+.ol .r2{font-size:13.5px;color:var(--muted)}
+.ol .r2 a{color:var(--leaf)}
+.ol ul{margin:6px 0 0;padding-left:20px;font-size:14.5px}
 .demo{background:#3b2a08;color:var(--gold-soft);font-size:12.5px;text-align:center;padding:6px}
 .flash{animation:flash .9s ease}
 @keyframes flash{0%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
@@ -142,6 +149,9 @@ label.f small{font-weight:500;color:var(--muted)}
     <section id="pSummary" hidden>
       <h2>Pre-ordered cakes</h2>
       <table><thead><tr><th>Cake</th><th class="n">Ordered</th><th class="n">Collected</th><th class="n">Left</th></tr></thead><tbody id="prodRows"></tbody></table>
+      <h2>Who ordered <span id="oCount" style="font-family:Manrope,sans-serif;font-size:14px;color:var(--muted);font-weight:600"></span></h2>
+      <input class="in" id="oq" type="search" placeholder="Search name, flat, mobile or order no." style="margin-bottom:8px">
+      <div id="orderList"></div>
       <h2>Free cakes</h2>
       <p id="giftSummary" style="margin:0 0 10px"></p>
       <button class="btn btn-ghost" id="csvGifts">Download free-cake list (CSV)</button>
@@ -424,7 +434,21 @@ async function stopScan() {
 }
 
 // ---- summary tab
+function renderOrderList() {
+  const q = ($("oq").value || "").trim().toLowerCase(), qd = digits(q);
+  const all = paidOrders().sort((a, b) => (ms(b.createdAt) || 0) - (ms(a.createdAt) || 0));
+  const list = all.filter((o) => !q || `${o.name} ${o.id} ${o.flat}`.toLowerCase().includes(q) || (qd.length >= 3 && (digits(o.phone).includes(qd) || digits(o.flat) === qd)));
+  $("oCount").textContent = `· ${all.length} paid order${all.length === 1 ? "" : "s"}`;
+  $("orderList").innerHTML = list.length ? list.map((o) => {
+    const done = (o.checkedInAdults || 0) >= (o.adults || 0) && o.adults > 0;
+    const items = Object.entries(o.items || {}).filter(([, n]) => n > 0).map(([k, n]) => `<li>${n} × ${esc(productName(k))}</li>`).join("");
+    return `<div class="ol"><div class="r1"><b>${esc(o.name || "")}</b><span class="pill ${done ? "ok" : "warn2"}">${done ? "Collected" : "To collect"}</span></div>
+      <div class="r2">Flat ${esc(o.flat)} · <a href="tel:+91${esc(ten(o.phone))}">${esc(ten(o.phone))}</a> · ${esc(o.id)} · ${rupees(o.amount)} · ${esc(when(o.createdAt))}</div><ul>${items}</ul></div>`;
+  }).join("") : `<div class="empty">${q ? "No order matches that search." : "No paid orders yet."}</div>`;
+}
+$("oq").addEventListener("input", renderOrderList);
 function renderSummary() {
+  renderOrderList();
   const tot = {}, got = {};
   paidOrders().forEach((o) => {
     const done = (o.checkedInAdults || 0) >= (o.adults || 0);
