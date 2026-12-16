@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a32020">
+<meta name="description" content="Share your feedback on the Christmas Celebration 2026 — Prestige Tranquility Malayali Samajam">
+<title>Christmas 2026 Feedback · PTMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fbf7f2; --card:#ffffff; --ink:#241b1b; --muted:#6b5f5f;
+    --red:#a32020; --red-soft:#fbe9e7; --green:#1f5a34; --green-soft:#e6f0e8;
+    --gold:#d4a62a; --gold-soft:#f8eccb; --line:#eadfd8; --focus:#d4a62a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+
+  .hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#b52626 0%,#8a1717 100%);color:#fff;text-align:center;padding:26px 16px 30px;margin:0 -16px 20px;border-bottom:5px solid var(--gold)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;background:radial-gradient(circle at 10px 0,#fff 9px,transparent 10px) 0 0/20px 14px repeat-x;opacity:.95}
+  .santa{font-size:64px;line-height:1;display:block;margin:0 auto 6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+  .hero h1{font-family:"Baloo Chettan 2",serif;font-size:31px;line-height:1.15;margin:0 0 4px;color:#fff}
+  .hero .org{margin:0;opacity:.9;font-size:15px}
+  .hero .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin-top:12px;font-size:14px}
+  .hero .meta span{background:rgba(255,255,255,.14);padding:4px 12px;border-radius:99px}
+  .snow{position:absolute;inset:0;pointer-events:none}
+  .snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(260px)}}
+  @media (prefers-reduced-motion:reduce){.snow{display:none}}
+  @media (min-width:672px){.hero{margin:0 0 20px;border-radius:0 0 18px 18px}}
+  .intro{margin:0 0 16px;color:var(--muted);text-align:center}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(60,20,10,.04)}
+  .card h2{font-family:"Baloo Chettan 2",serif;font-size:21px;margin:0 0 4px;color:var(--red)}
+  .card .sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .q{margin:18px 0 0}
+  .q:first-of-type{margin-top:0}
+  .q > label.title,.q > .title{display:block;font-weight:600;margin-bottom:8px}
+  .req{color:var(--red)}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;transition:background .15s,border-color .15s}
+  .opt:hover{background:#fdf9f6}
+  .opt input{accent-color:var(--green);width:18px;height:18px;margin:0}
+  .opt:has(input:checked){border-color:var(--green);background:var(--green-soft)}
+  textarea,input[type=text]{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink)}
+  textarea{min-height:88px;resize:vertical}
+  textarea:focus,input:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+  .stars{display:flex;gap:6px;flex-direction:row-reverse;justify-content:flex-end}
+  .stars input{position:absolute;opacity:0;pointer-events:none}
+  .stars label{font-size:34px;line-height:1;color:#e2d6cf;cursor:pointer;transition:color .1s}
+  .stars input:checked ~ label,.stars label:hover,.stars label:hover ~ label{color:var(--gold)}
+  .stars input:focus-visible + label{outline:2px solid var(--focus);border-radius:4px}
+  .grp{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--red);background:var(--red-soft);border-radius:8px;padding:6px 10px;margin:14px 0 4px}
+  .grp:first-child{margin-top:0}
+  .grid-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .grp + .grid-row{border-top:0}
+  .grid-row .lbl{flex:1;font-size:15px}
+  .pills{display:flex;gap:4px}
+  .pills input{position:absolute;opacity:0;pointer-events:none}
+  .pills label{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer;color:var(--muted)}
+  .pills input:checked + label{background:var(--green);border-color:var(--green);color:#fff}
+  .pills input:focus-visible + label{outline:2px solid var(--focus)}
+  .scale-hint{font-size:13px;color:var(--muted);margin:-4px 0 6px}
+  .santa-q{background:var(--red-soft);border-radius:12px;padding:14px;margin-top:18px}
+  .santa-q .title{display:flex;align-items:center;gap:8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hidden{display:none}
+  .hp{position:absolute;left:-9999px}
+  button.submit{width:100%;font:600 17px Inter,sans-serif;background:var(--green);color:#fff;border:0;border-radius:12px;padding:15px;cursor:pointer}
+  button.submit:disabled{opacity:.6;cursor:wait}
+  .err{color:var(--red);font-size:14px;margin-top:10px;min-height:1em}
+  .done{text-align:center;padding:36px 20px}
+  .done .big{font-size:72px;line-height:1}
+  .done h2{color:var(--red);font-size:28px}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
+  footer a{color:var(--green)}
+  @media (max-width:420px){
+    .hero h1{font-size:27px}
+    .grid-row{flex-direction:column;align-items:flex-start}
+    .pills label{width:40px;height:38px}
+    .two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="snow" id="snow" aria-hidden="true"></div>
+    <span class="santa" role="img" aria-label="Santa Claus">🎅</span>
+    <h1>Christmas 2026 Feedback</h1>
+    <p class="org">Prestige Tranquility Malayali Samajam</p>
+    <div class="meta"><span>🎄 Christmas Celebration 2026</span><span>📍 Prestige Tranquility</span></div>
+  </header>
+  <p class="intro">Takes about 2 minutes. Whether you came or not, your answers help us plan Christmas 2027.</p>
+
+  <form id="f" novalidate>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="card">
+      <div class="q">
+        <span class="title">Did you join the Christmas Celebration 2026? <span class="req">*</span></span>
+        <div class="opts" role="radiogroup">
+          <label class="opt"><input type="radio" name="attendance" value="Yes, most of it"> Yes, for most of it</label>
+          <label class="opt"><input type="radio" name="attendance" value="Only part of it"> Only for part of it</label>
+          <label class="opt"><input type="radio" name="attendance" value="Did not attend"> Couldn't make it this year</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Missed -->
+    <div class="card hidden" id="sec-missed">
+      <h2 id="missed-h">We missed you! 🎄</h2>
+      <p class="sub">Honest answers here help us most.</p>
+      <div class="q">
+        <span class="title">What kept you away? <span style="font-weight:400;color:var(--muted)">(tick all that apply)</span></span>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="reasons" value="Out of town / holiday travel"> Out of town / holiday travel</label>
+          <label class="opt"><input type="checkbox" name="reasons" value="Work commitments"> Work commitments</label>
+          <label class="opt"><input type="checkbox" name="reasons" value="Date or timing didn't suit"> Date or timing didn't suit</label>
+          <label class="opt"><input type="checkbox" name="reasons" value="Other Christmas plans (church, family, friends)"> Other Christmas plans (church, family, friends)</label>
+          <label class="opt"><input type="checkbox" name="reasons" value="Didn't know enough about the programme"> Didn't know enough about the programme</label>
+          <label class="opt"><input type="checkbox" name="reasons" value="Programmes didn't interest me"> Programmes didn't interest me</label>
+          <label class="opt"><input type="checkbox" name="reasons" value="Family or personal reasons"> Family or personal reasons</label>
+        </div>
+      </div>
+      <div class="q">
+        <label class="title" for="reasonsOther">Anything else?</label>
+        <input type="text" id="reasonsOther" name="reasonsOther" maxlength="300">
+      </div>
+      <div class="q">
+        <label class="title" for="nextYearHook">What would make you more likely to join next time?</label>
+        <textarea id="nextYearHook" name="nextYearHook" maxlength="1000"></textarea>
+      </div>
+    </div>
+
+    <!-- Experience -->
+    <div class="card hidden" id="sec-exp">
+      <h2>Your experience</h2>
+      <p class="sub">Tell us how it went.</p>
+      <div class="q">
+        <span class="title">Overall, how would you rate the celebration? <span class="req">*</span></span>
+        <div class="stars" role="radiogroup" aria-label="Overall rating">
+          <input type="radio" id="ov5" name="overall" value="5"><label for="ov5" title="Excellent">★</label>
+          <input type="radio" id="ov4" name="overall" value="4"><label for="ov4" title="Good">★</label>
+          <input type="radio" id="ov3" name="overall" value="3"><label for="ov3" title="Okay">★</label>
+          <input type="radio" id="ov2" name="overall" value="2"><label for="ov2" title="Poor">★</label>
+          <input type="radio" id="ov1" name="overall" value="1"><label for="ov1" title="Very poor">★</label>
+        </div>
+      </div>
+      <div class="q">
+        <span class="title">Rate each part</span>
+        <p class="scale-hint">1 = Poor · 5 = Excellent · skip anything you missed</p>
+        <div id="grid"></div>
+      </div>
+      <div class="q santa-q">
+        <span class="title"><span style="font-size:24px">🎅</span> Did the kids enjoy meeting Santa?</span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="kidsSanta" value="Loved it"> Loved it! 🎁</label>
+          <label class="opt"><input type="radio" name="kidsSanta" value="It was okay"> It was okay</label>
+          <label class="opt"><input type="radio" name="kidsSanta" value="Didn't get to meet Santa"> They didn't get to meet Santa</label>
+          <label class="opt"><input type="radio" name="kidsSanta" value="No kids with us"> No kids with us</label>
+        </div>
+      </div>
+      <div class="q">
+        <label class="title" for="enjoyed">What did you enjoy most?</label>
+        <textarea id="enjoyed" name="enjoyed" maxlength="1000"></textarea>
+      </div>
+      <div class="q">
+        <label class="title" for="leastLiked">What did you like the least about the event, if any?</label>
+        <textarea id="leastLiked" name="leastLiked" maxlength="1000"></textarea>
+      </div>
+      <div class="q">
+        <label class="title" for="improve">What should we improve or do differently?</label>
+        <textarea id="improve" name="improve" maxlength="1000"></textarea>
+      </div>
+    </div>
+
+    <!-- Looking ahead -->
+    <div class="card hidden" id="sec-ahead">
+      <h2>Looking ahead to Christmas 2027 🎄</h2>
+      <div class="q">
+        <span class="title">How likely are you to join next Christmas?</span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="attendNext" value="Definitely"> Definitely</label>
+          <label class="opt"><input type="radio" name="attendNext" value="Probably"> Probably</label>
+          <label class="opt"><input type="radio" name="attendNext" value="Not sure"> Not sure</label>
+          <label class="opt"><input type="radio" name="attendNext" value="Unlikely"> Unlikely</label>
+        </div>
+      </div>
+      <div class="q">
+        <span class="title">Would you like to be involved next year?</span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="involvement" value="Volunteer"> Yes, as a volunteer</label>
+          <label class="opt"><input type="radio" name="involvement" value="Perform"> Yes, as a performer / carol singer</label>
+          <label class="opt"><input type="radio" name="involvement" value="Both"> Both</label>
+          <label class="opt"><input type="radio" name="involvement" value="Not this time"> Not this time</label>
+        </div>
+      </div>
+      <div class="q">
+        <label class="title" for="suggestions">Any other suggestions?</label>
+        <textarea id="suggestions" name="suggestions" maxlength="1500"></textarea>
+      </div>
+      <div class="q two">
+        <div><label class="title" for="name">Name <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+          <input type="text" id="name" name="name" maxlength="80" autocomplete="name"></div>
+        <div><label class="title" for="flat">Flat no. <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+          <input type="text" id="flat" name="flat" maxlength="20"></div>
+      </div>
+      <p class="scale-hint" style="margin-top:10px">If you'd like to volunteer or perform, please add your name and flat so we can reach you.</p>
+    </div>
+
+    <div class="hidden" id="sec-submit">
+      <button class="submit" type="submit">Submit feedback</button>
+      <div class="err" id="err" role="alert"></div>
+    </div>
+  </form>
+
+  <div class="card done hidden" id="done">
+    <div class="big">🎅</div>
+    <h2>Ho ho ho, thank you!</h2>
+    <p>Your feedback has been recorded. Wishing you and your family a Merry Christmas and a Happy New Year! 🎄</p>
+  </div>
+
+  <footer>Questions? <a href="mailto:tranquilitymalayalisamajam@gmail.com">tranquilitymalayalisamajam@gmail.com</a></footer>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const CONFIG = {
+  // Paste the Web App URL from the Christmas Feedback Apps Script deployment here:
+  SCRIPT_URL: "PASTE_CHRISTMAS_SCRIPT_URL_HERE",
+  FEEDBACK_OPEN: true
+};
+/* ========================================== */
+
+const ASPECTS = [
+  // [key, label, group]
+  ["r_carols","Carol singing around PT","prog"],
+  ["r_cultural","Cultural programmes at the Amphitheatre","prog"],
+  ["r_food","Food stalls at the Banquet Hall","prog"],
+  ["r_santa","Santa Claus gifting 🎅","prog"],
+  ["r_cake","Cake cutting & distribution","prog"],
+  ["r_venue","Venue & arrangements","gen"],
+  ["r_timings","Event timings","gen"],
+  ["r_comms","Communication about the event","gen"]
+];
+const GROUPS = [["prog","The programme"],["gen","Overall"]];
+
+const grid = document.getElementById("grid");
+GROUPS.forEach(([g,heading])=>{
+  const h = document.createElement("div");
+  h.className = "grp"; h.textContent = heading; grid.appendChild(h);
+  ASPECTS.filter(a=>a[2]===g).forEach(([key,label])=>{
+    const row = document.createElement("div");
+    row.className = "grid-row";
+    let pills = "";
+    for(let i=1;i<=5;i++) pills += `<input type="radio" id="${key}${i}" name="${key}" value="${i}"><label for="${key}${i}">${i}</label>`;
+    row.innerHTML = `<span class="lbl">${label}</span><div class="pills" role="radiogroup" aria-label="${label}">${pills}</div>`;
+    grid.appendChild(row);
+  });
+});
+
+// light snowfall in the header
+(function(){
+  const s = document.getElementById("snow");
+  for(let i=0;i<22;i++){
+    const d = document.createElement("i");
+    const size = 3 + Math.random()*4;
+    d.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*12}s;opacity:${.35+Math.random()*.5}`;
+    s.appendChild(d);
+  }
+})();
+
+const f = document.getElementById("f");
+const show = (id,on)=>document.getElementById(id).classList.toggle("hidden",!on);
+
+if(!CONFIG.FEEDBACK_OPEN){
+  f.innerHTML = '<div class="card done"><h2>Feedback is now closed</h2><p>Thank you to everyone who responded. Merry Christmas! 🎄</p></div>';
+}
+
+f.addEventListener("change",e=>{
+  if(e.target.name !== "attendance") return;
+  const v = e.target.value;
+  const attended = v !== "Did not attend";
+  const partial = v === "Only part of it";
+  show("sec-missed", !attended || partial);
+  document.getElementById("missed-h").textContent = partial ? "Missed part of it?" : "We missed you! 🎄";
+  show("sec-exp", attended);
+  show("sec-ahead", true);
+  show("sec-submit", true);
+});
+
+function val(name){ const el=f.querySelector(`[name="${name}"]:checked`); return el?el.value:""; }
+function txt(name){ return (f.elements[name]?.value || "").trim(); }
+
+f.addEventListener("submit", async e=>{
+  e.preventDefault();
+  const err = document.getElementById("err");
+  err.textContent = "";
+  const attendance = val("attendance");
+  if(!attendance){ err.textContent="Please tell us whether you joined."; return; }
+  const attended = attendance !== "Did not attend";
+  const partial = attendance === "Only part of it";
+  if(attended && !val("overall")){
+    err.textContent="Please give an overall star rating.";
+    document.getElementById("sec-exp").scrollIntoView({behavior:"smooth"}); return;
+  }
+  if(txt("website")) return; // spam bot
+
+  const missed = !attended || partial;
+  const data = {
+    attendance,
+    reasons: missed ? [...f.querySelectorAll('[name="reasons"]:checked')].map(x=>x.value).join("; ") : "",
+    reasonsOther: missed ? txt("reasonsOther") : "",
+    nextYearHook: missed ? txt("nextYearHook") : "",
+    overall: attended ? val("overall") : "",
+    kidsSanta: attended ? val("kidsSanta") : "",
+    enjoyed: attended ? txt("enjoyed") : "",
+    leastLiked: attended ? txt("leastLiked") : "",
+    improve: attended ? txt("improve") : "",
+    attendNext: val("attendNext"),
+    involvement: val("involvement"),
+    suggestions: txt("suggestions"),
+    name: txt("name"),
+    flat: txt("flat")
+  };
+  ASPECTS.forEach(([k])=> data[k] = attended ? val(k) : "");
+
+  const btn = f.querySelector("button.submit");
+  btn.disabled = true; btn.textContent = "Submitting…";
+  try{
+    if(CONFIG.SCRIPT_URL.startsWith("PASTE")){
+      console.log("Preview mode – not sent:", data);
+    }else{
+      const res = await fetch(CONFIG.SCRIPT_URL,{
+        method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body: JSON.stringify(data)
+      });
+      const out = await res.json();
+      if(!out.ok) throw new Error(out.error || "Save failed");
+    }
+    f.classList.add("hidden");
+    show("done", true);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }catch(ex){
+    btn.disabled = false; btn.textContent = "Submit feedback";
+    err.textContent = "Sorry, that didn't go through. Please check your connection and try again.";
+  }
+});
+</script>
+</body>
+</html>
